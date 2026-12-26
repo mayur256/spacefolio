@@ -1,54 +1,43 @@
 ---
-import { about, skillGroups } from "@/data/portfolio";
-
-const tools = skillGroups.flatMap((g) => g.skills.map((s) => ({ s, color: g.color })));
-const half = Math.ceil(tools.length / 2);
-const rows = [tools.slice(0, half), tools.slice(half)];
+import { about } from "@/data/portfolio";
 ---
 
-<section id="about" data-section="about" class="relative py-28 md:py-36">
-  <div class="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-12 md:px-8">
-    <div class="md:col-span-7 md:col-start-6">
-      <p class="eyebrow" data-reveal>About</p>
-      <h2 class="section-title mt-5" data-reveal style="--d:0.08s">{about.lead}</h2>
-      <div class="glass mt-10 space-y-5 p-7 text-[1.02rem] leading-relaxed text-mute md:p-9" data-reveal style="--d:0.16s">
-        {about.paragraphs.map((p) => <p>{p}</p>)}
+<section id="about" data-section="about" class="section" aria-labelledby="about-title">
+  <div class="mx-auto max-w-7xl px-4 md:px-8">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow"><span>01</span> gateway / about</p>
+      <h2 id="about-title" class="section-title">The engineer behind the gateway</h2>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-12">
+      <article class="panel lg:col-span-7" data-reveal style="--d:0.06s">
+        <header class="panel-bar">
+          <span class="panel-file">README.md</span>
+        </header>
+        <div class="space-y-5 p-6 text-[1.02rem] leading-relaxed text-mute md:p-8">
+          <p class="font-display text-xl leading-snug text-ink md:text-2xl">{about.lead}</p>
+          {about.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+      </article>
+
+      <div class="lg:col-span-5" data-reveal style="--d:0.12s">
+        <p class="eyebrow eyebrow-sm">Service level, measured</p>
+        <ul class="mt-4 grid grid-cols-2 gap-3" role="list">
+          {
+            about.stats.map((s) => (
+              <li class="slo">
+                <p class="slo-value">
+                  <span>{"prefix" in s ? s.prefix : ""}</span>
+                  <span data-count={"prefix" in s && s.prefix.endsWith("–") ? undefined : s.value}>{s.value}</span>
+                  <span class="text-cyan">{"suffix" in s ? s.suffix : ""}</span>
+                </p>
+                <p class="slo-label">{s.label}</p>
+                <span class="slo-bar" aria-hidden="true"><i /></span>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
-  </div>
-
-  <div class="mx-auto mt-16 grid max-w-6xl grid-cols-2 gap-4 px-5 md:grid-cols-4 md:px-8">
-    {
-      about.stats.map((s, i) => (
-        <div class="glass p-6" data-reveal style={`--d:${i * 0.08}s`}>
-          <p class="font-display text-4xl font-semibold tracking-tight text-white md:text-5xl">
-            <span>{"prefix" in s ? s.prefix : ""}</span>
-            <span data-count={"prefix" in s && s.prefix.endsWith("–") ? undefined : s.value}>{s.value}</span>
-            <span class="gradient-text">{"suffix" in s ? s.suffix : ""}</span>
-          </p>
-          <p class="mt-3 text-sm leading-snug text-mute">{s.label}</p>
-        </div>
-      ))
-    }
-  </div>
-
-  <div class="mt-20 space-y-5" aria-hidden="true">
-    {
-      rows.map((row, r) => (
-        <div class={`marquee ${r % 2 ? "marquee-reverse" : ""}`} style={`--speed:${48 + r * 10}s`}>
-          <ul class="marquee-track" role="list">
-            {[...row, ...row].map((t, k) => (
-              <li
-                class="flex items-center gap-3 font-display text-2xl font-medium whitespace-nowrap text-white/70 md:text-3xl"
-                data-dup={k >= row.length ? "" : undefined}
-              >
-                <span class="size-2 rounded-full" style={`background:${t.color};box-shadow:0 0 12px ${t.color}`} />
-                {t.s}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))
-    }
   </div>
 </section>

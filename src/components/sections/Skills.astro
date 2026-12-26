@@ -1,14 +1,53 @@
 ---
-import SkillExplorer from "../SkillExplorer";
+import { skillGroups } from "@/data/portfolio";
+import { calledBy, nodeById, nodes } from "@/data/system";
 ---
 
-<section id="skills" data-section="skills" class="relative min-h-[100svh] py-24 md:py-32" aria-labelledby="skills-title">
-  <div class="mx-auto flex min-h-[calc(100svh-12rem)] max-w-6xl flex-col justify-end gap-8 px-5 md:flex-row md:items-center md:justify-start md:px-8">
-    <div class="w-full md:max-w-sm">
-      <h2 id="skills-title" class="section-title mb-6 pointer-events-auto" data-reveal>
-        Skills, as a <span class="gradient-text">solar system</span>
-      </h2>
-      <SkillExplorer client:visible />
+<section id="skills" data-section="skills" class="section" aria-labelledby="skills-title">
+  <div class="mx-auto max-w-7xl px-4 md:px-8">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow"><span>02</span> platform / skills</p>
+      <h2 id="skills-title" class="section-title">The platform every service runs on</h2>
+      <p class="section-lede">
+        Seven shared layers. Each one lists the tools I use there and the services on the map that depend on it.
+      </p>
     </div>
+
+    <ol class="layers mt-12" role="list">
+      {
+        skillGroups.map((g, i) => {
+          const node = nodes.find((n) => n.id === g.id);
+          const users = calledBy(g.id).map((e) => nodeById.get(e.from)!);
+          return (
+            <li id={`platform-${g.id}`} class="layer" style={`--c:${g.color};--d:${i * 0.05}s`} data-reveal>
+              <div class="layer-id">
+                <span class="layer-index">L{i + 1}</span>
+                <span class="layer-name">{node?.label}</span>
+              </div>
+              <div class="layer-body">
+                <h3 class="layer-title">{g.name}</h3>
+                <p class="layer-blurb">{g.blurb}</p>
+              </div>
+              <ul class="chips layer-skills" role="list">
+                {g.skills.map((s) => (
+                  <li class="chip">{s}</li>
+                ))}
+              </ul>
+              {users.length > 0 && (
+                <p class="layer-users">
+                  <span class="text-faint">used by</span>{" "}
+                  {users.map((u, k) => (
+                    <>
+                      {k > 0 && <span class="text-faint">, </span>}
+                      <a href={u.href}>{u.label}</a>
+                    </>
+                  ))}
+                </p>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
   </div>
 </section>

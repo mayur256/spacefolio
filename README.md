@@ -1,34 +1,32 @@
 # spacefolio
 
-The portfolio of Mayur Upadhayay, Technical Architect. A one-page site set in a small universe: the skills are a solar system you can explore, and the camera moves through space as you scroll.
+The portfolio of Mayur Upadhayay, Technical Architect, drawn as a live system map. The whole site is an architecture diagram: you are the client, I'm the gateway, my projects and career are services, and my skills are the shared platform underneath. Simulated requests flow along the edges, and every node opens an inspector.
 
-Built with [Astro](https://astro.build), React Three Fiber and Tailwind CSS.
+Built with [Astro](https://astro.build) and Tailwind CSS. The map is server-rendered HTML and SVG with about 4 KB of TypeScript (gzipped) on top; no framework runs in the browser.
 
 ## What's on the page
 
-- **Hero** with an animated name, a rotating role line and a living star rendered in a custom GLSL shader.
-- **About** with count-up figures and a marquee of tools.
-- **Skills as a solar system.** Each planet is a skill group, with a moon for every tool. Hover or tap a planet (or pick a group from the list) and the camera flies to it. Esc or "Back to the whole system" returns.
-- **Work**: open-source projects with tilt and spotlight cards and case-note dialogs. GitHub star counts are read at build time.
-- **Experience** timeline that fills in as you scroll, with education and certifications.
-- **Approach**: how I work and what I'm exploring.
-- **Contact** links, plus an optional form (see below).
+- **Hero + system map.** 13 nodes and 18 edges. Hover or focus a node to trace its connections; select it to open the inspector, which shows what it is, what it calls and what calls it, and lets you walk the graph from there. A trace log under the map prints each simulated request.
+- **About** as a README, with the headline figures as service-level tiles.
+- **Skills** as seven platform layers, each listing the services that depend on it.
+- **Work** as a service catalog: each open-source project with its highlights, stack, dependencies and GitHub stars (read at build time).
+- **Experience** as a release history, with education and certifications as build info.
+- **Approach** as architecture decision records, and what I'm exploring as draft RFCs.
+- **Contact** as a terminal, plus an optional form (see below).
 
 ## How it's put together
 
 - `src/data/portfolio.ts` holds every word on the site. Roles have an optional `org` field; fill it in to show a company name.
-- `src/pages/index.astro` is the page. Astro renders the sections to static HTML at build time, so the content is there for search engines and for visitors without JavaScript.
-- `src/components/universe/` is the 3D scene. `UniverseIsland.tsx` is a small `client:only` island that checks for WebGL, picks a quality level, and loads three.js and the scene in their own chunk once the page is idle.
-- `src/components/SkillExplorer.tsx` is the list beside the planets. It hydrates when it scrolls into view.
-- `src/lib/universe-store.ts` is one zustand store shared by both islands and by `src/scripts/site.ts`, which tracks the section in view (that drives the camera), reveals content on scroll, and handles the header, dialogs and pointer effects.
+- `src/data/system.ts` defines the map: the nodes, their positions in the wide (left-to-right) and narrow (top-to-bottom) layouts, the edges with a note on each, and the curve maths shared by the page and the traffic script.
+- `src/components/map/SystemMap.astro` renders the map (HTML nodes over one SVG per layout) and the inspector dialog. CSS picks the layout for the screen.
+- `src/scripts/system-map.ts` runs the tracing, the inspector and the simulated traffic. `src/scripts/site.ts` handles the nav, reveal on scroll, counters, the header and the contact form.
 
 ## Performance and accessibility
 
-- The page ships about 50 KB of JavaScript (gzipped) up front. three.js and the scene (about 215 KB gzipped) load after the page is idle.
-- Weak or software GPUs, low-memory devices and Save-Data get a lighter scene: fewer stars, no nebula or moons, no antialiasing, pixel ratio 1. A performance monitor drops the resolution further if frames slow down.
-- Without WebGL, or if the scene fails or the GPU context is lost, the painted CSS sky shows instead and the skills list still works.
-- With `prefers-reduced-motion`, the scene renders only on change, orbits stop, the camera cuts instead of gliding, and page animations, the marquee and pointer effects are off.
-- Skip link, landmarks, visible focus, keyboard-operable skill list and dialogs, labelled icon links, and the 3D canvas hidden from screen readers.
+- About 4 KB of JavaScript (gzipped). The traffic runs on one `requestAnimationFrame` loop that stops when the map is off screen or the tab is hidden, and slows down on Save-Data or low-core devices.
+- A Pause traffic button sits above the map, and the choice is remembered. With `prefers-reduced-motion`, traffic starts paused and page animations are off.
+- Without JavaScript the map still renders, and every node is a link to its section on the page.
+- Nodes are real links in reading order, so the map works from the keyboard. The inspector is a modal dialog that returns focus to the node that opened it. Skip link, landmarks, visible focus and forced-colors support are included.
 
 ## SEO
 
