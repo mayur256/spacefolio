@@ -1,0 +1,310 @@
+---
+// The live system map: nodes are HTML links laid over two SVG drawings of
+// the edges, one per layout. CSS shows the layout that fits the screen. With
+// JavaScript, src/scripts/system-map.ts animates simulated requests along
+// the edges and opens the inspector when a node is selected. Without it,
+// each node is a plain link to its section further down the page.
+import {
+  calledBy,
+  curvePath,
+  dependsOn,
+  edgeCurve,
+  edges,
+  kindLabel,
+  layouts,
+  nodeById,
+  nodes,
+  type LayoutKey,
+} from "@/data/system";
+import { about, experience, person, projects, skillGroups } from "@/data/portfolio";
+import { repoStats } from "@/lib/github";
+import Icon from "../Icon.astro";
+
+const layoutKeys: LayoutKey[] = ["d", "m"];
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+
+// What the traffic script needs, kept small: the curves and the node colors.
+const graph = {
+  nodes: Object.fromEntries(nodes.map((n) => [n.id, { c: n.color, k: n.kind, l: n.label }])),
+  edges: edges.map((e) => ({
+    from: e.from,
+    to: e.to,
+    d: edgeCurve(e, "d").flat(),
+    m: edgeCurve(e, "m").flat(),
+  })),
+};
+
+const stars = Object.fromEntries(
+  await Promise.all(projects.map(async (p) => [p.slug, (await repoStats(person.github, p.repo))?.stars ?? 0] as const)),
+);
+const projectBySlug = new Map(projects.map((p) => [p.slug, p]));
+const groupById = new Map(skillGroups.map((g) => [g.id, g]));
+---
+
+<div class="map-frame" data-map data-graph={JSON.stringify(graph)}>
+  <div class="map-bar">
+    <span class="map-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <p class="map-title">
+      system-map <span class="text-faint">· production</span>
+    </p>
+    <ul class="map-legend" role="list" aria-label="Legend">
+      <li><span class="legend-dot legend-dot--service"></span>Service</li>
+      <li><span class="legend-dot legend-dot--platform"></span>Platform</li>
+      <li class="when-js"><span class="legend-packet"></span>Simulated request</li>
+    </ul>
+    <button type="button" class="map-toggle when-js" data-traffic-toggle aria-pressed="false">
+      <span class="map-toggle-icon" aria-hidden="true"></span>
+      <span data-traffic-label>Pause traffic</span>
+    </button>
+  </div>
+
+  <div class="map" data-map-stage>
+    {
+      layoutKeys.map((k) => (
+        <svg
+          class={`map-svg map-svg--${k}`}
+          viewBox={`0 0 ${layouts[k].width} ${layouts[k].height}`}
+          data-layout={k}
+          aria-hidden="true"
+          focusable="false"
+        >
+          {k === "d" ? (
+            <g class="zone-labels">
+              <text x="217" y="420" text-anchor="middle">edge</text>
+              <text x="640" y="612" text-anchor="middle">services</text>
+              <text x="1172" y="320" text-anchor="middle" transform="rotate(90 1172 320)">shared platform</text>
+            </g>
+          ) : (
+            <g class="zone-labels">
+              <text x="200" y="252" text-anchor="middle">services</text>
+              <text x="200" y="530" text-anchor="middle">shared platform</text>
+            </g>
+          )}
+          <g class="map-edges">
+            {edges.map((e) => (
+              <path
+                class="edge"
+                d={curvePath(edgeCurve(e, k))}
+                data-from={e.from}
+                data-to={e.to}
+                style={`--c:${nodeById.get(e.to)!.color}`}
+              />
+            ))}
+          </g>
+          <g class="map-packets" data-packets />
+        </svg>
+      ))
+    }
+
+    <ul class="map-nodes" role="list" aria-label="System map. Each item opens a part of the portfolio.">
+      {
+        nodes.map((n) => (
+          <li
+            class={`node-slot node-slot--${n.kind}`}
+            style={`--dx:${pct(n.d[0], layouts.d.width)};--dy:${pct(n.d[1], layouts.d.height)};--mx:${pct(n.m[0], layouts.m.width)};--my:${pct(n.m[1], layouts.m.height)};--c:${n.color}`}
+          >
+            <a class={`node node--${n.kind}`} href={n.href} data-node={n.id}>
+              <span class="node-ping" aria-hidden="true" />
+              <span class="node-head">
+                <span class="node-kind">{kindLabel[n.kind]}</span>
+                <span class="node-status" aria-hidden="true" />
+              </span>
+              <span class="node-label">{n.label}</span>
+              <span class="node-meta">{n.meta}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="map-foot">
+    <div class="trace when-js" aria-hidden="true">
+      <p class="trace-title">trace <span>· simulated traffic</span></p>
+      <ol class="trace-lines" data-trace></ol>
+    </div>
+    <p class="map-hint">
+      <span class="when-js">Hover or focus a node to trace its connections, and select it to inspect it.</span>
+      <span class="when-no-js">Select a node to jump to that part of the page.</span>
+    </p>
+  </div>
+</div>
+
+<dialog class="inspector" data-inspector aria-labelledby="inspector-gateway-title">
+  <div class="inspector-scroll">
+    <button type="button" class="inspector-close" data-inspector-close>
+      <Icon name="close" class="size-5" />
+      <span class="sr-only">Close the inspector</span>
+    </button>
+
+    {
+      nodes.map((n) => {
+        const out = dependsOn(n.id);
+        const inbound = calledBy(n.id);
+        const p = projectBySlug.get(n.id);
+        const g = groupById.get(n.id);
+        return (
+          <section class="inspector-panel" data-panel={n.id} style={`--c:${n.color}`} hidden>
+            <p class="inspector-path">
+              <span class="node-kind">{kindLabel[n.kind]}</span>
+              <span>/{n.label}</span>
+              <span class="inspector-health">
+                <span class="node-status" aria-hidden="true" /> healthy
+              </span>
+            </p>
+            <h2 id={`inspector-${n.id}-title`} class="inspector-title" tabindex="-1">
+              {n.kind === "client" && "That's you"}
+              {n.kind === "gateway" && person.name}
+              {p && p.name}
+              {n.id === "career" && "Career"}
+              {g && g.name}
+            </h2>
+
+            {n.kind === "client" && (
+              <div class="inspector-body">
+                <p>
+                  Every request on this map starts with you. If you're building something that has to stay up, I'd
+                  like to hear about it.
+                </p>
+                <ul class="inspector-links" role="list">
+                  {person.links.map((l) => (
+                    <li>
+                      <a class="btn btn-sm" href={l.href} target="_blank" rel="me noopener">
+                        <Icon name={l.icon} /> {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {n.kind === "gateway" && (
+              <div class="inspector-body">
+                <p class="inspector-lead">{person.title}</p>
+                <p>{about.lead}</p>
+                <p>{about.paragraphs[0]}</p>
+                <dl class="inspector-stats">
+                  {about.stats.map((s) => (
+                    <div>
+                      <dt>{s.label}</dt>
+                      <dd>
+                        {"prefix" in s ? s.prefix : ""}
+                        {s.value}
+                        {"suffix" in s ? s.suffix : ""}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            {p && (
+              <div class="inspector-body">
+                <p class="inspector-lead">{p.kicker}</p>
+                <p>{p.summary}</p>
+                <ul class="inspector-points" role="list">
+                  {p.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+                <ul class="chips" role="list">
+                  {p.stack.map((s) => (
+                    <li class="chip">{s}</li>
+                  ))}
+                </ul>
+                <p class="inspector-links">
+                  <a class="btn btn-sm btn-primary" href={`https://github.com/${person.github}/${p.repo}`} target="_blank" rel="noopener">
+                    <Icon name="github" /> View the source
+                  </a>
+                  {stars[p.slug] > 0 && (
+                    <span class="inline-flex items-center gap-1.5 text-sm text-mute">
+                      <Icon name="star" class="size-4" /> {stars[p.slug]}
+                      <span class="sr-only">stars on GitHub</span>
+                    </span>
+                  )}
+                </p>
+              </div>
+            )}
+
+            {n.id === "career" && (
+              <div class="inspector-body">
+                <p class="inspector-lead">Six years, four industries, {experience.length} releases.</p>
+                <ol class="inspector-releases" role="list">
+                  {experience.map((r, i) => (
+                    <li>
+                      <span class="release-tag">v{experience.length - i}</span>
+                      <span>
+                        <strong>{r.title}</strong>
+                        <span class="block text-sm text-mute">
+                          {r.period} · {r.focus}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {g && (
+              <div class="inspector-body">
+                <p>{g.blurb}</p>
+                <ul class="chips" role="list">
+                  {g.skills.map((s) => (
+                    <li class="chip">{s}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {(out.length > 0 || inbound.length > 0) && (
+              <div class="inspector-deps">
+                {out.length > 0 && (
+                  <div>
+                    <h3 class="inspector-subtitle">Calls</h3>
+                    <ul role="list">
+                      {out.map((e) => {
+                        const t = nodeById.get(e.to)!;
+                        return (
+                          <li>
+                            <a class="dep" href={t.href} data-goto={t.id} style={`--c:${t.color}`}>
+                              <span class="dep-name">{t.label}</span>
+                              <span class="dep-note">{e.note}</span>
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+                {inbound.length > 0 && (
+                  <div>
+                    <h3 class="inspector-subtitle">Called by</h3>
+                    <ul role="list">
+                      {inbound.map((e) => {
+                        const s = nodeById.get(e.from)!;
+                        return (
+                          <li>
+                            <a class="dep" href={s.href} data-goto={s.id} style={`--c:${s.color}`}>
+                              <span class="dep-name">{s.label}</span>
+                              <span class="dep-note">{e.note}</span>
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <p class="inspector-foot">
+              <a class="inspector-jump" href={n.href} data-inspector-jump>
+                Read more on the page <Icon name="arrow" class="size-4" />
+              </a>
+            </p>
+          </section>
+        );
+      })
+    }
+  </div>
+</dialog>

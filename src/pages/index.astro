@@ -2,7 +2,6 @@
 import Base from "@/layouts/Base.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import UniverseIsland from "@/components/universe/UniverseIsland";
 import Hero from "@/components/sections/Hero.astro";
 import About from "@/components/sections/About.astro";
 import Skills from "@/components/sections/Skills.astro";
@@ -14,9 +13,6 @@ import Contact from "@/components/sections/Contact.astro";
 
 <Base>
   <Header />
-  <!-- The 3D universe needs WebGL, so it renders only in the browser. Without
-       WebGL the painted sky in global.css shows instead. -->
-  <UniverseIsland client:only="react" />
   <main id="main" tabindex="-1">
     <Hero />
     <About />
@@ -31,4 +27,5 @@ import Contact from "@/components/sections/Contact.astro";
 
 <script>
   import "@/scripts/site";
+  import "@/scripts/system-map";
 </script>

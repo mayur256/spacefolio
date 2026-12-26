@@ -1,56 +1,51 @@
 ---
 import { person } from "@/data/portfolio";
 import Icon from "../Icon.astro";
-
-let i = 0;
-const words = person.name.split(" ").map((w) => [...w].map((c) => ({ c, i: i++ })));
+import SystemMap from "../map/SystemMap.astro";
 ---
 
-<section id="top" data-section="hero" class="relative flex min-h-[100svh] items-end pb-20 pt-28 md:items-center md:pb-0">
-  <div class="hero-vignette" aria-hidden="true"></div>
-  <div class="mx-auto w-full max-w-6xl px-5 md:px-8">
-    <p class="eyebrow fade-in" style="--d: 0.1s">Portfolio</p>
-    <h1 class="hero-name mt-6" aria-label={person.name}>
-      {
-        words.map((w, k) => (
-          <>
-            {k > 0 && " "}
-            <span class="word" aria-hidden="true">
-              {w.map(({ c, i }) => (
-                <span class="char" style={`--i:${i}`}>{c}</span>
-              ))}
-            </span>
-          </>
-        ))
-      }
-    </h1>
-    <p class="mt-6 font-display text-2xl text-mute md:text-3xl fade-in" style="--d: 0.75s">
-      <span class="sr-only">{person.title}.</span>
-      <span class="role-rotator gradient-text font-medium" data-rotator aria-hidden="true">
-        {person.roles.map((r, idx) => <span class={idx === 0 ? "is-active" : ""}>{r}</span>)}
-      </span>
-    </p>
-    <p class="mt-6 max-w-xl text-lg leading-relaxed text-mute fade-in" style="--d: 0.9s">
-      {person.tagline}
-    </p>
-    <div class="mt-10 flex flex-wrap items-center gap-4 fade-in" style="--d: 1.05s">
-      <a href="#work" class="btn btn-primary" data-magnetic>
-        See my work <Icon name="arrow" />
-      </a>
-      <a href="#skills" class="btn" data-magnetic>Explore the skill system</a>
+<section id="top" data-section="hero" class="relative pt-24 pb-16 md:pt-32 md:pb-24" aria-labelledby="hero-title">
+  <div class="mx-auto max-w-7xl px-4 md:px-8">
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7">
+        <p class="status-pill fade-in" style="--d:0.05s">
+          <span class="status-dot" aria-hidden="true"></span>
+          All systems operational
+        </p>
+        <h1 id="hero-title" class="hero-name mt-6 fade-in" style="--d:0.12s">{person.name}</h1>
+        <p class="mt-4 font-mono text-base text-mute md:text-lg fade-in" style="--d:0.22s">
+          <span class="text-cyan" aria-hidden="true">~/</span><span class="sr-only">{person.title}.</span>
+          <span class="role-rotator" data-rotator aria-hidden="true">
+            {person.roles.map((r, idx) => <span class={idx === 0 ? "is-active" : ""}>{r}</span>)}
+          </span>
+        </p>
+      </div>
+      <div class="lg:col-span-5 fade-in" style="--d:0.32s">
+        <p class="text-lg leading-relaxed text-mute">{person.tagline}</p>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="#system" class="btn btn-primary">
+            Explore the system <Icon name="arrow" />
+          </a>
+          <a href="#work" class="btn">Service catalog</a>
+          <ul class="ml-1 flex items-center gap-4" role="list">
+            {
+              person.links.map((l) => (
+                <li>
+                  <a href={l.href} target="_blank" rel="me noopener" class="text-mute transition hover:text-white">
+                    <Icon name={l.icon} class="size-5" />
+                    <span class="sr-only">{l.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
     </div>
-    <ul class="mt-10 flex items-center gap-5 fade-in" style="--d: 1.2s" role="list">
-      {
-        person.links.map((l) => (
-          <li>
-            <a href={l.href} target="_blank" rel="me noopener" class="text-mute transition hover:text-white" data-magnetic>
-              <Icon name={l.icon} class="size-5" />
-              <span class="sr-only">{l.label}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+
+    <div id="system" class="mt-12 md:mt-14 fade-in" style="--d:0.45s">
+      <h2 class="sr-only">The system map</h2>
+      <SystemMap />
+    </div>
   </div>
-  <a href="#about" class="scroll-cue absolute bottom-8 left-1/2 hidden -translate-x-1/2 md:flex" aria-label="Scroll to About"></a>
 </section>

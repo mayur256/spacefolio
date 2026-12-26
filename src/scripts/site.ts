@@ -1,12 +1,8 @@
-// Page interactions that don't need React: section tracking, reveal on
-// scroll, counters, the header, dialogs, and pointer effects.
-import { universe } from "@/lib/universe-store";
-import type { SectionId } from "@/data/portfolio";
-
+// Page interactions outside the map: the nav's current section, reveal on
+// scroll, count-up figures, the header, the role line and the contact form.
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-/* ---- which section is in view: drives the 3D camera and the nav ---- */
+/* ---- which section is in view: drives the nav ---- */
 function trackSections() {
   const sections = [
     ...document.querySelectorAll<HTMLElement>("[data-section]"),
@@ -15,28 +11,22 @@ function trackSections() {
   const visible = new Map<Element, number>();
   const io = new IntersectionObserver(
     (entries) => {
-      // Compare how much of the middle band each section covers, in pixels.
       for (const e of entries)
         visible.set(e.target, e.isIntersecting ? e.intersectionRect.height : 0);
       let best: HTMLElement | null = null;
-      let bestRatio = 0;
+      let most = 0;
       for (const s of sections) {
-        const r = visible.get(s) ?? 0;
-        if (r > bestRatio) {
+        const h = visible.get(s) ?? 0;
+        if (h > most) {
           best = s;
-          bestRatio = r;
+          most = h;
         }
       }
-      if (!best) return;
-      const id = best.dataset.section as SectionId;
-      if (universe.getState().section !== id) {
-        universe.getState().setSection(id);
-        if (id !== "skills") universe.getState().select(null);
-      }
+      const id = best?.dataset.section;
+      if (!id) return;
       for (const l of links)
         l.setAttribute("aria-current", String(l.dataset.nav === id));
     },
-    // A band across the middle of the screen decides the current section.
     {
       rootMargin: "-35% 0px -35% 0px",
       threshold: [0, 0.01, 0.25, 0.5, 0.75, 1],
@@ -48,7 +38,7 @@ function trackSections() {
 /* ---- reveal on scroll ---- */
 function reveal() {
   const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
-  if (reduceMotion.matches) {
+  if (reduceMotion.matches || !("IntersectionObserver" in window)) {
     items.forEach((el) => el.classList.add("is-visible"));
     return;
   }
@@ -67,8 +57,8 @@ function reveal() {
 
 /* ---- count-up numbers ---- */
 function counters() {
-  const els = document.querySelectorAll<HTMLElement>("[data-count]");
   if (reduceMotion.matches) return;
+  const els = document.querySelectorAll<HTMLElement>("[data-count]");
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -77,7 +67,7 @@ function counters() {
         const el = e.target as HTMLElement;
         const end = Number(el.dataset.count);
         const start = performance.now();
-        const dur = 1400;
+        const dur = 1300;
         const tick = (now: number) => {
           const t = Math.min((now - start) / dur, 1);
           el.textContent = String(Math.round(end * (1 - Math.pow(1 - t, 3))));
@@ -92,7 +82,7 @@ function counters() {
   els.forEach((el) => io.observe(el));
 }
 
-/* ---- header: shadow once scrolled, hide on the way down, progress bar ---- */
+/* ---- header: background once scrolled, hide on the way down, progress ---- */
 function header() {
   const bar = document.querySelector<HTMLElement>(".scroll-progress");
   const head = document.querySelector<HTMLElement>("[data-header]");
@@ -112,7 +102,7 @@ function header() {
     const menuOpen = menu?.classList.contains("is-open");
     head?.classList.toggle("is-hidden", !menuOpen && y > last && y > 400);
     last = y;
-    if (timeline) {
+    if (timeline && !reduceMotion.matches) {
       const r = timeline.getBoundingClientRect();
       const p = (window.innerHeight * 0.6 - r.top) / r.height;
       timeline.style.setProperty(
@@ -165,26 +155,6 @@ function rotator() {
   }, 2800);
 }
 
-/* ---- project dialogs ---- */
-function dialogs() {
-  document
-    .querySelectorAll<HTMLButtonElement>("[data-open-dialog]")
-    .forEach((btn) => {
-      const dialog = document.getElementById(
-        btn.dataset.openDialog!,
-      ) as HTMLDialogElement | null;
-      if (!dialog) return;
-      btn.addEventListener("click", () => dialog.showModal());
-      dialog
-        .querySelector("[data-close-dialog]")
-        ?.addEventListener("click", () => dialog.close());
-      dialog.addEventListener("click", (e) => {
-        if (e.target === dialog) dialog.close();
-      });
-      dialog.addEventListener("close", () => btn.focus());
-    });
-}
-
 /* ---- contact form, if one is configured ---- */
 function contactForm() {
   const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
@@ -214,78 +184,9 @@ function contactForm() {
   });
 }
 
-/* ---- pointer effects: magnetic buttons, card tilt and spotlight, cursor ---- */
-function pointerEffects() {
-  if (!finePointer.matches || reduceMotion.matches) return;
-
-  document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left - r.width / 2) * 0.22;
-      const y = (e.clientY - r.top - r.height / 2) * 0.3;
-      el.style.transform = `translate(${x}px, ${y}px)`;
-    });
-    el.addEventListener("pointerleave", () => {
-      el.style.transform = "";
-    });
-  });
-
-  document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((card) => {
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      card.style.setProperty("--mx", `${px * 100}%`);
-      card.style.setProperty("--my", `${py * 100}%`);
-      card.style.setProperty("--ry", `${(px - 0.5) * 5}deg`);
-      card.style.setProperty("--rx", `${(0.5 - py) * 5}deg`);
-    });
-    card.addEventListener("pointerleave", () => {
-      card.style.setProperty("--rx", "0deg");
-      card.style.setProperty("--ry", "0deg");
-    });
-  });
-
-  const cursor = document.createElement("div");
-  cursor.className = "cursor-glow";
-  cursor.setAttribute("aria-hidden", "true");
-  document.body.append(cursor);
-  let x = -100;
-  let y = -100;
-  let cx = x;
-  let cy = y;
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      x = e.clientX;
-      y = e.clientY;
-      cursor.classList.add("is-active");
-      const target = e.target as Element | null;
-      cursor.classList.toggle(
-        "is-hovering",
-        !!target?.closest("a, button, [data-tilt]") ||
-          document.body.style.cursor === "pointer",
-      );
-    },
-    { passive: true },
-  );
-  document.addEventListener("pointerleave", () =>
-    cursor.classList.remove("is-active"),
-  );
-  const loop = () => {
-    cx += (x - cx) * 0.2;
-    cy += (y - cy) * 0.2;
-    cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-}
-
 trackSections();
 reveal();
 counters();
 header();
 rotator();
-dialogs();
 contactForm();
-pointerEffects();

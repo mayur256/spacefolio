@@ -2,45 +2,43 @@
 import { exploring, principles } from "@/data/portfolio";
 ---
 
-<section id="approach" data-section="approach" class="relative py-28 md:py-36" aria-labelledby="approach-title">
-  <div class="mx-auto max-w-6xl px-5 md:px-8">
-    <p class="eyebrow" data-reveal>Approach</p>
-    <h2 id="approach-title" class="section-title mt-5 max-w-3xl" data-reveal style="--d:0.08s">
-      How I work, and <span class="gradient-text">what I'm exploring</span>
-    </h2>
+<section id="approach" data-section="approach" class="section" aria-labelledby="approach-title">
+  <div class="mx-auto max-w-7xl px-4 md:px-8">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow"><span>05</span> docs / approach</p>
+      <h2 id="approach-title" class="section-title">Architecture decision records</h2>
+      <p class="section-lede">The decisions I make on every system, and the proposals I'm working on next.</p>
+    </div>
 
-    <ol class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" role="list">
+    <ol class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" role="list">
       {
         principles.map((p, i) => (
-          <li class="glass group relative overflow-hidden p-6" data-reveal style={`--d:${i * 0.08}s`}>
-            <span class="font-mono text-xs text-faint">0{i + 1}</span>
-            <h3 class="mt-6 font-display text-xl font-semibold text-white">{p.title}</h3>
+          <li class="panel adr" data-reveal style={`--d:${i * 0.06}s`}>
+            <p class="adr-head">
+              <span>ADR-{String(i + 1).padStart(3, "0")}</span>
+              <span class="badge badge-ok">accepted</span>
+            </p>
+            <h3 class="mt-5 font-display text-xl font-semibold text-white">{p.title}</h3>
             <p class="mt-3 text-sm leading-relaxed text-mute">{p.body}</p>
-            <span
-              class="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-gradient-to-r from-cyan-300 via-violet-400 to-pink-400 transition-transform duration-700 group-hover:scale-x-100"
-              aria-hidden="true"
-            />
           </li>
         ))
       }
     </ol>
 
-    <div class="glass mt-10 grid gap-8 p-7 md:grid-cols-12 md:p-10" data-reveal>
-      <div class="md:col-span-4">
-        <p class="eyebrow">Now exploring</p>
-        <p class="mt-4 text-mute">What I'm learning and writing about outside of work.</p>
-      </div>
-      <ul class="divide-y divide-white/10 md:col-span-8" role="list">
+    <div class="panel mt-6" data-reveal>
+      <header class="panel-bar">
+        <span class="panel-file">rfcs/in-progress</span>
+      </header>
+      <ul class="grid md:grid-cols-2" role="list">
         {
-          exploring.map((e) => (
-            <li class="group flex gap-4 py-5 first:pt-0 last:pb-0">
-              <span class="font-mono text-cyan transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
-                →
-              </span>
-              <div>
-                <h3 class="font-display text-lg font-semibold text-white">{e.title}</h3>
-                <p class="mt-1 text-sm leading-relaxed text-mute">{e.body}</p>
-              </div>
+          exploring.map((e, i) => (
+            <li class="rfc">
+              <p class="adr-head">
+                <span>RFC-{String(i + 1).padStart(3, "0")}</span>
+                <span class="badge badge-draft">draft</span>
+              </p>
+              <h3 class="mt-3 font-display text-lg font-semibold text-white">{e.title}</h3>
+              <p class="mt-1 text-sm leading-relaxed text-mute">{e.body}</p>
             </li>
           ))
         }
