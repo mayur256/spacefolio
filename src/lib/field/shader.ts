@@ -85,8 +85,8 @@ void main() {
   // interference.
   vec2 ps = pc - vec2(0.0, uDrift); // screen-anchored, for pointer and ripples
   float dp = length(ps - uPtr.xy);
-  float m = uPtr.z * exp(-dp * dp / 0.075);
-  float packet = exp(-dp * dp / 0.018);
+  float m = uPtr.z * exp(-dp * dp / 0.1);
+  float packet = exp(-dp * dp / 0.024);
   rho = mix(rho, packet, m);
 
   // Ripples from clicks and taps.

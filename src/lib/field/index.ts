@@ -179,7 +179,7 @@ export function startField(
     res: u("uRes"),
     cell: u("uCell"),
     time: u("uTime"),
-    src: u("uSrc"),
+    src: u("uSrc[0]"),
     plane: u("uPlane"),
     k: u("uK"),
     norm: u("uNorm"),
@@ -188,7 +188,7 @@ export function startField(
     mask: u("uMask"),
     drift: u("uDrift"),
     ptr: u("uPtr"),
-    rip: u("uRip"),
+    rip: u("uRip[0]"),
   };
 
   // ---- state ----
