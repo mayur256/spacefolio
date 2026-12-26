@@ -1,34 +1,38 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# spacefolio
 
-## Getting Started
+A 3D portfolio where skills orbit as planets. Built with [Astro](https://astro.build), React Three Fiber and Tailwind CSS.
 
-First, run the development server:
+## How it's put together
+
+- `src/pages/index.astro` is the page. Astro renders it to static HTML at build time.
+- The 3D universe (`src/components/three/`) is a React island loaded with `client:only="react"`, since it needs WebGL in the browser.
+- The hero text (`src/components/HeroSection.tsx`) is rendered to HTML at build time and hydrated with `client:load` for its animation and the scroll tracking.
+- Both islands share one zustand store (`src/store/universeStore.ts`), so scrolling moves the camera and switches the scene.
+- Text and skills live in `content/portfolio.json`.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
+pnpm install
+pnpm dev       # http://localhost:4321
+pnpm build     # output for Vercel in .vercel/output
+pnpm preview
+pnpm check     # type check
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Adding server code later
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+The site deploys with the `@astrojs/vercel` adapter, and every page is prerendered by default. To add a server route, such as an API endpoint or a contact form handler, create it under `src/pages` and opt it out of prerendering:
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+```ts
+// src/pages/api/hello.ts
+import type { APIRoute } from "astro";
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+export const prerender = false;
 
-## Learn More
+export const GET: APIRoute = () => Response.json({ ok: true });
+```
 
-To learn more about Next.js, take a look at the following resources:
+That route then runs as a Vercel function while the rest of the site stays static. Astro Actions work the same way. Anything larger, like auth or a database, can live as its own service that the site calls.
 
--   [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
--   [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Public environment variables must start with `PUBLIC_` (see `.env.example`).

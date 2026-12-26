@@ -1,5 +1,3 @@
-"use client";
-
 import { Canvas } from "@react-three/fiber";
 import { useUniverseStore } from "@/store/universeStore";
 import Nebula from "./Nebula";

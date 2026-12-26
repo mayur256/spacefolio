@@ -1,2 +1,1 @@
-# yarn tsc --noEmit && yarn eslint . && yarn prettier --write .
-yarn lint-staged
+pnpm exec lint-staged
