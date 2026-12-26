@@ -1,7 +1,5 @@
-"use client";
-
 import { motion } from "framer-motion";
-import content from "@/../../content/portfolio.json";
+import content from "@/../content/portfolio.json";
 
 const heroContent = content.hero;
 

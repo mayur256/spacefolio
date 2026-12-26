@@ -1,11 +1,10 @@
-"use client";
-
 import { useEffect } from "react";
-import UniverseScene from "@/components/three/UniverseScene";
 import HeroOverlay from "@/components/HeroOverlay";
 import { useUniverseStore } from "@/store/universeStore";
 
-export default function Home() {
+// Tracks page scroll for the whole page and shows the hero while it's in view.
+// The 3D scene reads the same store, since both islands share one zustand module.
+export default function HeroSection() {
   const { scrollProgress, setScrollProgress, stage, setStage } =
     useUniverseStore();
 
@@ -29,11 +28,5 @@ export default function Home() {
 
   const heroOpacity = scrollProgress > 0.5 ? 0 : 1;
 
-  return (
-    <main className="relative w-screen overflow-x-hidden">
-      <UniverseScene />
-      {stage === "hero" && <HeroOverlay opacity={heroOpacity} />}
-      <div className="h-[200vh]" />
-    </main>
-  );
+  return stage === "hero" ? <HeroOverlay opacity={heroOpacity} /> : null;
 }

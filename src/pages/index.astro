@@ -1,0 +1,18 @@
+---
+import Base from "@/layouts/Base.astro";
+import UniverseScene from "@/components/three/UniverseScene";
+import HeroSection from "@/components/HeroSection";
+---
+
+<Base
+  title="Mayur Upadhayay - Portfolio"
+  description="Senior Software Engineer Portfolio"
+>
+  <main class="relative w-screen overflow-x-hidden">
+    <!-- The 3D scene needs WebGL and the DOM, so it renders only in the browser. -->
+    <UniverseScene client:only="react" />
+    <!-- The hero text is rendered to HTML at build time, then hydrated for its animation. -->
+    <HeroSection client:load />
+    <div class="h-[200vh]"></div>
+  </main>
+</Base>

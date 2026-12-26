@@ -1,5 +1,3 @@
-"use client";
-
 import { useFrame, useThree } from "@react-three/fiber";
 import { useUniverseStore } from "@/store/universeStore";
 import * as THREE from "three";

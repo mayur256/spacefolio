@@ -1,5 +1,3 @@
-"use client";
-
 import CentralStar from "@/components/three/CentralStar";
 import Planet from "@/components/three/Planet";
 import content from "@/../content/portfolio.json";
