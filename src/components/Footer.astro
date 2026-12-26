@@ -1,0 +1,16 @@
+---
+import { person } from "@/data/portfolio";
+const year = new Date().getFullYear();
+---
+
+<footer class="relative z-[1] border-t border-white/10 bg-[#05070d]/80">
+  <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-faint md:flex-row md:px-8">
+    <p>© {year} {person.name}</p>
+    <p>
+      Built with Astro and three.js.
+      <a class="text-mute underline-offset-4 hover:text-white hover:underline" href={`https://github.com/${person.github}/spacefolio`} target="_blank" rel="noopener">
+        Read the source
+      </a>
+    </p>
+  </div>
+</footer>

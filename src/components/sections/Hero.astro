@@ -1,0 +1,56 @@
+---
+import { person } from "@/data/portfolio";
+import Icon from "../Icon.astro";
+
+let i = 0;
+const words = person.name.split(" ").map((w) => [...w].map((c) => ({ c, i: i++ })));
+---
+
+<section id="top" data-section="hero" class="relative flex min-h-[100svh] items-end pb-20 pt-28 md:items-center md:pb-0">
+  <div class="hero-vignette" aria-hidden="true"></div>
+  <div class="mx-auto w-full max-w-6xl px-5 md:px-8">
+    <p class="eyebrow fade-in" style="--d: 0.1s">Portfolio</p>
+    <h1 class="hero-name mt-6" aria-label={person.name}>
+      {
+        words.map((w, k) => (
+          <>
+            {k > 0 && " "}
+            <span class="word" aria-hidden="true">
+              {w.map(({ c, i }) => (
+                <span class="char" style={`--i:${i}`}>{c}</span>
+              ))}
+            </span>
+          </>
+        ))
+      }
+    </h1>
+    <p class="mt-6 font-display text-2xl text-mute md:text-3xl fade-in" style="--d: 0.75s">
+      <span class="sr-only">{person.title}.</span>
+      <span class="role-rotator gradient-text font-medium" data-rotator aria-hidden="true">
+        {person.roles.map((r, idx) => <span class={idx === 0 ? "is-active" : ""}>{r}</span>)}
+      </span>
+    </p>
+    <p class="mt-6 max-w-xl text-lg leading-relaxed text-mute fade-in" style="--d: 0.9s">
+      {person.tagline}
+    </p>
+    <div class="mt-10 flex flex-wrap items-center gap-4 fade-in" style="--d: 1.05s">
+      <a href="#work" class="btn btn-primary" data-magnetic>
+        See my work <Icon name="arrow" />
+      </a>
+      <a href="#skills" class="btn" data-magnetic>Explore the skill system</a>
+    </div>
+    <ul class="mt-10 flex items-center gap-5 fade-in" style="--d: 1.2s" role="list">
+      {
+        person.links.map((l) => (
+          <li>
+            <a href={l.href} target="_blank" rel="me noopener" class="text-mute transition hover:text-white" data-magnetic>
+              <Icon name={l.icon} class="size-5" />
+              <span class="sr-only">{l.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <a href="#about" class="scroll-cue absolute bottom-8 left-1/2 hidden -translate-x-1/2 md:flex" aria-label="Scroll to About"></a>
+</section>
