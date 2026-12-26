@@ -1,18 +1,34 @@
 ---
 import Base from "@/layouts/Base.astro";
-import UniverseScene from "@/components/three/UniverseScene";
-import HeroSection from "@/components/HeroSection";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import UniverseIsland from "@/components/universe/UniverseIsland";
+import Hero from "@/components/sections/Hero.astro";
+import About from "@/components/sections/About.astro";
+import Skills from "@/components/sections/Skills.astro";
+import Work from "@/components/sections/Work.astro";
+import Experience from "@/components/sections/Experience.astro";
+import Approach from "@/components/sections/Approach.astro";
+import Contact from "@/components/sections/Contact.astro";
 ---
 
-<Base
-  title="Mayur Upadhayay - Portfolio"
-  description="Senior Software Engineer Portfolio"
->
-  <main class="relative w-screen overflow-x-hidden">
-    <!-- The 3D scene needs WebGL and the DOM, so it renders only in the browser. -->
-    <UniverseScene client:only="react" />
-    <!-- The hero text is rendered to HTML at build time, then hydrated for its animation. -->
-    <HeroSection client:load />
-    <div class="h-[200vh]"></div>
+<Base>
+  <Header />
+  <!-- The 3D universe needs WebGL, so it renders only in the browser. Without
+       WebGL the painted sky in global.css shows instead. -->
+  <UniverseIsland client:only="react" />
+  <main id="main" tabindex="-1">
+    <Hero />
+    <About />
+    <Skills />
+    <Work />
+    <Experience />
+    <Approach />
+    <Contact />
   </main>
+  <Footer />
 </Base>
+
+<script>
+  import "@/scripts/site";
+</script>

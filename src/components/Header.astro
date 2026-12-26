@@ -1,0 +1,48 @@
+---
+import { nav, person } from "@/data/portfolio";
+import Icon from "./Icon.astro";
+---
+
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="site-header" data-header>
+  <div class="mx-auto flex h-full max-w-6xl items-center justify-between px-5 md:px-8">
+    <a href="#top" class="group flex items-center gap-2.5 font-display text-base font-semibold tracking-tight" aria-label={`${person.name}, back to top`}>
+      <span class="relative grid size-8 place-items-center rounded-full bg-gradient-to-br from-cyan-300 via-violet-400 to-pink-400 text-[0.8rem] font-bold text-[#05070d] shadow-[0_0_24px_-4px_rgb(167_139_250/0.8)] transition-transform duration-500 group-hover:rotate-[360deg]">
+        MU
+      </span>
+      <span class="hidden sm:inline">{person.name}</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="hidden items-center gap-7 md:flex" role="list">
+        {nav.map((item) => (
+          <li>
+            <a class="nav-link" href={`#${item.id}`} data-nav={item.id}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        class="grid size-10 place-items-center rounded-full border border-white/10 md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-button
+      >
+        <span class="sr-only">Menu</span>
+        <Icon name="menu" class="size-5" />
+      </button>
+    </nav>
+  </div>
+  <div id="mobile-menu" class="mobile-menu border-b border-white/10 bg-[#05070d]/95 md:hidden" data-menu>
+    <ul class="mx-auto grid max-w-6xl gap-1 px-5 py-4" role="list">
+      {nav.map((item) => (
+        <li>
+          <a class="block rounded-lg px-3 py-3 text-lg text-ink hover:bg-white/5" href={`#${item.id}`} data-nav={item.id}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
