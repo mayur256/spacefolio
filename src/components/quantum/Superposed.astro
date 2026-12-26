@@ -1,0 +1,12 @@
+---
+// Wraps heading text in a superposition: two ghost copies sit over the real
+// text and collapse into it when the heading scrolls into view. The ghosts
+// are hidden from screen readers, so the text is read once.
+const html = await Astro.slots.render("default");
+---
+
+<span class="qs" data-qs>
+  <span class="qs-ghost qs-a" aria-hidden="true" set:html={html} />
+  <span class="qs-ghost qs-b" aria-hidden="true" set:html={html} />
+  <span class="qs-real" set:html={html} />
+</span>

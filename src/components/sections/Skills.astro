@@ -1,14 +1,68 @@
 ---
-import SkillExplorer from "../SkillExplorer";
+import { skillGroups } from "@/data/portfolio";
+import Eyebrow from "../quantum/Eyebrow.astro";
+import Superposed from "../quantum/Superposed.astro";
+
+// Highest level first. Like a real spectrum, the levels crowd together as
+// the energy rises.
+const n = skillGroups.length;
+const levels = skillGroups.map((g, i) => ({ ...g, level: n - i, gap: `${0.15 + i * 0.12}rem` }));
 ---
 
-<section id="skills" data-section="skills" class="relative min-h-[100svh] py-24 md:py-32" aria-labelledby="skills-title">
-  <div class="mx-auto flex min-h-[calc(100svh-12rem)] max-w-6xl flex-col justify-end gap-8 px-5 md:flex-row md:items-center md:justify-start md:px-8">
-    <div class="w-full md:max-w-sm">
-      <h2 id="skills-title" class="section-title mb-6 pointer-events-auto" data-reveal>
-        Skills, as a <span class="gradient-text">solar system</span>
-      </h2>
-      <SkillExplorer client:visible />
+<section id="skills" data-section="skills" class="relative py-28 md:py-36" aria-labelledby="skills-title">
+  <div class="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-12 md:px-8">
+    <div class="md:col-span-5">
+      <div class="md:sticky md:top-28">
+        <Eyebrow n={2} label="Skills" />
+        <h2 id="skills-title" class="section-title mt-5">
+          <Superposed>Skills, as <span class="phase-text">energy levels</span></Superposed>
+        </h2>
+        <p class="mt-5 max-w-md text-mute" data-observe style="--d:0.1s">
+          Seven groups, each its own level, with a dot for every tool I use there. Open a level to collapse it into the details.
+        </p>
+      </div>
     </div>
+
+    <ol class="levels md:col-span-7 md:mt-14" role="list" data-levels>
+      {
+        levels.map((g, i) => (
+          <li class={`level ${i === 0 ? "is-open" : ""}`} style={`--c:${g.color};--gap:${g.gap};--d:${i * 0.06}s`} data-observe>
+            <button
+              type="button"
+              class="level-row"
+              id={`level-${g.id}`}
+              aria-expanded={i === 0 ? "true" : "false"}
+              aria-controls={`level-${g.id}-panel`}
+            >
+              <span class="level-n" aria-hidden="true">
+                E<sub>{g.level}</sub>
+              </span>
+              <span class="level-name">{g.name}</span>
+              <span class="level-line" aria-hidden="true">
+                {g.skills.map((_, j) => (
+                  <i class="electron" style={`--j:${j}`} />
+                ))}
+              </span>
+              <span class="level-count">
+                {g.skills.length}
+                <span class="sr-only"> tools</span>
+              </span>
+            </button>
+            <div class="level-panel" id={`level-${g.id}-panel`} role="region" aria-labelledby={`level-${g.id}`}>
+              <div>
+                <div class="level-body">
+                  <p class="max-w-lg text-sm leading-relaxed text-mute">{g.blurb}</p>
+                  <ul class="chips mt-4" role="list" style={`--c:${g.color}`}>
+                    {g.skills.map((s) => (
+                      <li class="chip">{s}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 </section>

@@ -1,0 +1,21 @@
+---
+// A card that starts in superposition (two ghost outlines) and collapses when
+// observed. On hover a phase ring runs round its border and a spotlight
+// follows the pointer.
+interface Props {
+  as?: "div" | "article" | "li";
+  class?: string;
+  accent?: string;
+  delay?: number;
+}
+const { as: Tag = "div", class: className = "", accent, delay = 0 } = Astro.props;
+const style = [accent && `--accent:${accent}`, `--d:${delay}s`].filter(Boolean).join(";");
+---
+
+<Tag class={`state ${className}`} style={style} data-observe data-spot>
+  <span class="spot" aria-hidden="true"></span>
+  <span class="state-ring" aria-hidden="true"></span>
+  <div class="relative">
+    <slot />
+  </div>
+</Tag>

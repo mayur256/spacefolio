@@ -1,12 +1,47 @@
-// Page interactions that don't need React: section tracking, reveal on
-// scroll, counters, the header, dialogs, and pointer effects.
-import { universe } from "@/lib/universe-store";
+// Page behaviour: the wave field, observation (collapse on scroll and
+// hover), the roles in superposition, energy levels, counters, the header,
+// dialogs and pointer effects.
 import type { SectionId } from "@/data/portfolio";
+import type { Field } from "@/lib/field";
 
+const root = document.documentElement;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-/* ---- which section is in view: drives the 3D camera and the nav ---- */
+let field: Field | null = null;
+let section: SectionId = "hero";
+
+/* ---- the wave field: loads in its own chunk once the page is idle ---- */
+function startField() {
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-field]");
+  if (!canvas) return;
+  const go = async () => {
+    try {
+      const { startField } = await import("@/lib/field");
+      field = startField(canvas, {
+        reducedMotion: reduceMotion.matches,
+        onFail: () => {
+          root.classList.remove("field-ready");
+          root.classList.add("no-webgl");
+          field = null;
+        },
+      });
+    } catch {
+      field = null;
+    }
+    if (!field) {
+      root.classList.add("no-webgl");
+      return;
+    }
+    field.setSection(section);
+    requestAnimationFrame(() => root.classList.add("field-ready"));
+  };
+  if ("requestIdleCallback" in window)
+    window.requestIdleCallback(() => void go(), { timeout: 1200 });
+  else setTimeout(() => void go(), 300);
+}
+
+/* ---- which section is in view: drives the field and the nav ---- */
 function trackSections() {
   const sections = [
     ...document.querySelectorAll<HTMLElement>("[data-section]"),
@@ -15,23 +50,22 @@ function trackSections() {
   const visible = new Map<Element, number>();
   const io = new IntersectionObserver(
     (entries) => {
-      // Compare how much of the middle band each section covers, in pixels.
       for (const e of entries)
         visible.set(e.target, e.isIntersecting ? e.intersectionRect.height : 0);
       let best: HTMLElement | null = null;
-      let bestRatio = 0;
+      let bestH = 0;
       for (const s of sections) {
-        const r = visible.get(s) ?? 0;
-        if (r > bestRatio) {
+        const h = visible.get(s) ?? 0;
+        if (h > bestH) {
           best = s;
-          bestRatio = r;
+          bestH = h;
         }
       }
       if (!best) return;
       const id = best.dataset.section as SectionId;
-      if (universe.getState().section !== id) {
-        universe.getState().setSection(id);
-        if (id !== "skills") universe.getState().select(null);
+      if (id !== section) {
+        section = id;
+        field?.setSection(id);
       }
       for (const l of links)
         l.setAttribute("aria-current", String(l.dataset.nav === id));
@@ -45,24 +79,136 @@ function trackSections() {
   sections.forEach((s) => io.observe(s));
 }
 
-/* ---- reveal on scroll ---- */
-function reveal() {
-  const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
-  if (reduceMotion.matches) {
-    items.forEach((el) => el.classList.add("is-visible"));
+/* ---- observation: superposed things collapse as they scroll into view ---- */
+function observe() {
+  const items = document.querySelectorAll<HTMLElement>(
+    "[data-observe], [data-qs]",
+  );
+  if (reduceMotion.matches || !("IntersectionObserver" in window)) {
+    document
+      .querySelectorAll("[data-observe], [data-qs], .state")
+      .forEach((el) => el.classList.add("is-observed"));
     return;
   }
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
-        e.target.classList.add("is-visible");
+        e.target.classList.add("is-observed");
+        // Cards inside an observed block collapse with it.
+        e.target
+          .querySelectorAll(".state")
+          .forEach((c) => c.classList.add("is-observed"));
         io.unobserve(e.target);
       }
     },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    { rootMargin: "0px 0px -10% 0px", threshold: 0.15 },
   );
   items.forEach((el) => io.observe(el));
+
+  // Hovering an observed heading disturbs it for a moment.
+  if (!finePointer.matches) return;
+  document.querySelectorAll<HTMLElement>("[data-qs]").forEach((el) => {
+    let timer = 0;
+    el.addEventListener("pointerenter", () => {
+      if (!el.classList.contains("is-observed")) return;
+      el.classList.add("is-excited");
+      clearTimeout(timer);
+      timer = window.setTimeout(() => el.classList.remove("is-excited"), 220);
+    });
+  });
+}
+
+/* ---- the hero name: letters collapse in, then react to the pointer ---- */
+function heroName() {
+  const name = document.querySelector<HTMLElement>("[data-hero-name]");
+  if (!name) return;
+  const chars = [...name.querySelectorAll<HTMLElement>(".char")];
+  // Once the entrance has played, drop the animation so hover transitions
+  // can take over.
+  chars.forEach((c) =>
+    c.addEventListener("animationend", () => c.classList.add("is-settled"), {
+      once: true,
+    }),
+  );
+  if (reduceMotion.matches) {
+    chars.forEach((c) => c.classList.add("is-settled"));
+    return;
+  }
+  if (!finePointer.matches) return;
+  chars.forEach((c) => {
+    c.addEventListener("pointerenter", () => {
+      if (!c.classList.contains("is-settled")) return;
+      c.classList.add("is-excited");
+      window.setTimeout(() => c.classList.remove("is-excited"), 160);
+    });
+  });
+}
+
+/* ---- the roles: superposition, then a measurement, over and over ---- */
+function roles() {
+  const box = document.querySelector<HTMLElement>("[data-roles]");
+  const meter = document.querySelector<HTMLElement>("[data-role-meter]");
+  const status = document.querySelector<HTMLElement>("[data-role-status]");
+  if (!box || reduceMotion.matches) return;
+  const items = [...box.children] as HTMLElement[];
+  let i = 0;
+  let phase: "measured" | "superposed" = "measured";
+  let since = performance.now();
+  const HOLD = 2600;
+  const BLUR = 1300;
+
+  const tick = (now: number) => {
+    requestAnimationFrame(tick);
+    if (document.hidden) {
+      since = now;
+      return;
+    }
+    const t = now - since;
+    if (phase === "measured") {
+      meter?.style.setProperty("--p", `${Math.min(100, (t / HOLD) * 100)}%`);
+      if (t > HOLD) {
+        phase = "superposed";
+        since = now;
+        box.classList.add("is-superposed");
+        if (status) status.textContent = "superposed";
+      }
+    } else {
+      meter?.style.setProperty("--p", "0%");
+      if (t > BLUR) {
+        items[i].classList.remove("is-active");
+        i = (i + 1) % items.length;
+        items[i].classList.add("is-active");
+        box.classList.remove("is-superposed");
+        phase = "measured";
+        since = now;
+        if (status) status.textContent = "measured";
+      }
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ---- energy levels: one level open at a time ---- */
+function levels() {
+  const list = document.querySelector<HTMLElement>("[data-levels]");
+  if (!list) return;
+  const all = [...list.querySelectorAll<HTMLElement>(".level")];
+  const set = (open: HTMLElement | null) => {
+    for (const lv of all) {
+      const on = lv === open;
+      lv.classList.toggle("is-open", on);
+      lv.querySelector("button")?.setAttribute("aria-expanded", String(on));
+      const panel = lv.querySelector<HTMLElement>(".level-panel");
+      if (panel) panel.inert = !on;
+    }
+  };
+  set(all.find((l) => l.classList.contains("is-open")) ?? null);
+  for (const lv of all) {
+    lv.querySelector("button")?.addEventListener("click", () =>
+      set(lv.classList.contains("is-open") ? null : lv),
+    );
+  }
 }
 
 /* ---- count-up numbers ---- */
@@ -77,7 +223,7 @@ function counters() {
         const el = e.target as HTMLElement;
         const end = Number(el.dataset.count);
         const start = performance.now();
-        const dur = 1400;
+        const dur = 1500;
         const tick = (now: number) => {
           const t = Math.min((now - start) / dur, 1);
           el.textContent = String(Math.round(end * (1 - Math.pow(1 - t, 3))));
@@ -92,11 +238,11 @@ function counters() {
   els.forEach((el) => io.observe(el));
 }
 
-/* ---- header: shadow once scrolled, hide on the way down, progress bar ---- */
+/* ---- header: shadow once scrolled, hide on the way down, progress ---- */
 function header() {
   const bar = document.querySelector<HTMLElement>(".scroll-progress");
   const head = document.querySelector<HTMLElement>("[data-header]");
-  const timeline = document.querySelector<HTMLElement>("[data-timeline]");
+  const worldline = document.querySelector<HTMLElement>("[data-worldline]");
   const menu = document.querySelector<HTMLElement>("[data-menu]");
   const button =
     document.querySelector<HTMLButtonElement>("[data-menu-button]");
@@ -112,11 +258,11 @@ function header() {
     const menuOpen = menu?.classList.contains("is-open");
     head?.classList.toggle("is-hidden", !menuOpen && y > last && y > 400);
     last = y;
-    if (timeline) {
-      const r = timeline.getBoundingClientRect();
+    if (worldline) {
+      const r = worldline.getBoundingClientRect();
       const p = (window.innerHeight * 0.6 - r.top) / r.height;
-      timeline.style.setProperty(
-        "--timeline",
+      worldline.style.setProperty(
+        "--progress",
         String(Math.max(0, Math.min(1, p))),
       );
     }
@@ -149,20 +295,6 @@ function header() {
       button?.focus();
     }
   });
-}
-
-/* ---- rotating role line in the hero ---- */
-function rotator() {
-  const root = document.querySelector<HTMLElement>("[data-rotator]");
-  if (!root || reduceMotion.matches) return;
-  const items = [...root.children] as HTMLElement[];
-  let i = 0;
-  setInterval(() => {
-    if (document.hidden) return;
-    items[i].classList.remove("is-active");
-    i = (i + 1) % items.length;
-    items[i].classList.add("is-active");
-  }, 2800);
 }
 
 /* ---- project dialogs ---- */
@@ -214,8 +346,17 @@ function contactForm() {
   });
 }
 
-/* ---- pointer effects: magnetic buttons, card tilt and spotlight, cursor ---- */
-function pointerEffects() {
+/* ---- pointer: ripples, magnetic buttons, card spotlights, reticle ---- */
+function pointer() {
+  // A click or tap anywhere sends a measurement ripple through the field.
+  window.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.isPrimary) field?.ripple(e.clientX, e.clientY);
+    },
+    { passive: true },
+  );
+
   if (!finePointer.matches || reduceMotion.matches) return;
 
   document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
@@ -230,62 +371,61 @@ function pointerEffects() {
     });
   });
 
-  document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((card) => {
+  document.querySelectorAll<HTMLElement>("[data-spot]").forEach((card) => {
     card.addEventListener("pointermove", (e) => {
       const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      card.style.setProperty("--mx", `${px * 100}%`);
-      card.style.setProperty("--my", `${py * 100}%`);
-      card.style.setProperty("--ry", `${(px - 0.5) * 5}deg`);
-      card.style.setProperty("--rx", `${(0.5 - py) * 5}deg`);
-    });
-    card.addEventListener("pointerleave", () => {
-      card.style.setProperty("--rx", "0deg");
-      card.style.setProperty("--ry", "0deg");
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
     });
   });
 
-  const cursor = document.createElement("div");
-  cursor.className = "cursor-glow";
-  cursor.setAttribute("aria-hidden", "true");
-  document.body.append(cursor);
+  const reticle = document.createElement("div");
+  reticle.className = "reticle";
+  reticle.setAttribute("aria-hidden", "true");
+  document.body.append(reticle);
   let x = -100;
   let y = -100;
   let cx = x;
   let cy = y;
+  let moving = false;
+  const loop = () => {
+    cx += (x - cx) * 0.22;
+    cy += (y - cy) * 0.22;
+    reticle.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    if (Math.abs(x - cx) + Math.abs(y - cy) > 0.3) requestAnimationFrame(loop);
+    else moving = false;
+  };
   window.addEventListener(
     "pointermove",
     (e) => {
       x = e.clientX;
       y = e.clientY;
-      cursor.classList.add("is-active");
+      reticle.classList.add("is-active");
       const target = e.target as Element | null;
-      cursor.classList.toggle(
+      reticle.classList.toggle(
         "is-hovering",
-        !!target?.closest("a, button, [data-tilt]") ||
-          document.body.style.cursor === "pointer",
+        !!target?.closest("a, button, [data-spot]"),
       );
+      if (!moving) {
+        moving = true;
+        requestAnimationFrame(loop);
+      }
     },
     { passive: true },
   );
   document.addEventListener("pointerleave", () =>
-    cursor.classList.remove("is-active"),
+    reticle.classList.remove("is-active"),
   );
-  const loop = () => {
-    cx += (x - cx) * 0.2;
-    cy += (y - cy) * 0.2;
-    cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
 }
 
 trackSections();
-reveal();
+observe();
+heroName();
+roles();
+levels();
 counters();
 header();
-rotator();
 dialogs();
 contactForm();
-pointerEffects();
+pointer();
+startField();
