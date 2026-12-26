@@ -1,34 +1,36 @@
 # spacefolio
 
-The portfolio of Mayur Upadhayay, Technical Architect. A one-page site set in a small universe: the skills are a solar system you can explore, and the camera moves through space as you scroll.
+The portfolio of Mayur Upadhayay, Technical Architect, in the **quantum field** theme. The page sits on a live wave field, and everything on it starts in superposition: ghosted, offset copies of itself that collapse into one crisp state when you scroll to them or hover them.
 
-Built with [Astro](https://astro.build), React Three Fiber and Tailwind CSS.
+Built with [Astro](https://astro.build), Tailwind CSS and a small hand-written WebGL shader (no 3D library on the page).
 
 ## What's on the page
 
-- **Hero** with an animated name, a rotating role line and a living star rendered in a custom GLSL shader.
-- **About** with count-up figures and a marquee of tools.
-- **Skills as a solar system.** Each planet is a skill group, with a moon for every tool. Hover or tap a planet (or pick a group from the list) and the camera flies to it. Esc or "Back to the whole system" returns.
-- **Work**: open-source projects with tilt and spotlight cards and case-note dialogs. GitHub star counts are read at build time.
-- **Experience** timeline that fills in as you scroll, with education and certifications.
-- **Approach**: how I work and what I'm exploring.
+- **The field.** A lattice of dots behind the page. Each dot's size is the probability density of a wavefunction made of a few interfering waves, its colour is the phase, and it wobbles along the phase. Your pointer "measures" the field: near it the interference collapses into one still, warm wave packet. A click or tap sends a measurement ripple.
+- **A story told by the field.** Each section has its own state, and the field eases between them as you scroll: a rich superposition behind the hero, a standing orbital pattern behind the skills, double-slit fringes behind the work, calm long waves behind the experience, and a single definite state of concentric rings at the contact section.
+- **Hero** with a name whose letters collapse into place, and a role line that sits in a superposition of every role before one is "measured", over and over.
+- **About** with count-up figures shown as measured values.
+- **Skills as energy levels.** Each skill group is a level, with a dot for each tool, and the levels crowd together as the energy rises, like a real spectrum. Open a level to see the tools.
+- **Work**: open-source projects as cards that converge out of two ghost outlines, with a phase ring and spotlight on hover, and case-note dialogs. GitHub star counts are read at build time.
+- **Experience** as a worldline that fills in as you scroll, each role a measured event.
+- **Approach**: how I work, and open questions I'm exploring.
 - **Contact** links, plus an optional form (see below).
 
 ## How it's put together
 
 - `src/data/portfolio.ts` holds every word on the site. Roles have an optional `org` field; fill it in to show a company name.
-- `src/pages/index.astro` is the page. Astro renders the sections to static HTML at build time, so the content is there for search engines and for visitors without JavaScript.
-- `src/components/universe/` is the 3D scene. `UniverseIsland.tsx` is a small `client:only` island that checks for WebGL, picks a quality level, and loads three.js and the scene in their own chunk once the page is idle.
-- `src/components/SkillExplorer.tsx` is the list beside the planets. It hydrates when it scrolls into view.
-- `src/lib/universe-store.ts` is one zustand store shared by both islands and by `src/scripts/site.ts`, which tracks the section in view (that drives the camera), reveals content on scroll, and handles the header, dialogs and pointer effects.
+- `src/pages/index.astro` is the page. Astro renders every section to static HTML at build time, so the content is there for search engines and for visitors without JavaScript.
+- `src/lib/field/` is the wave field: `shader.ts` is the GLSL, and `index.ts` runs it with plain WebGL and holds one state per section (`fieldStates`). It loads in its own small chunk once the page is idle.
+- `src/components/quantum/` has the superposition pieces: `Superposed.astro` (ghosted headings), `StateCard.astro` (cards with ghost outlines and a phase ring) and `Eyebrow.astro` (section labels in ket notation).
+- `src/scripts/site.ts` tracks the section in view (that drives the field), collapses things as they're observed, and runs the roles, energy levels, counters, header, dialogs and pointer effects.
 
 ## Performance and accessibility
 
-- The page ships about 50 KB of JavaScript (gzipped) up front. three.js and the scene (about 215 KB gzipped) load after the page is idle.
-- Weak or software GPUs, low-memory devices and Save-Data get a lighter scene: fewer stars, no nebula or moons, no antialiasing, pixel ratio 1. A performance monitor drops the resolution further if frames slow down.
-- Without WebGL, or if the scene fails or the GPU context is lost, the painted CSS sky shows instead and the skills list still works.
-- With `prefers-reduced-motion`, the scene renders only on change, orbits stop, the camera cuts instead of gliding, and page animations, the marquee and pointer effects are off.
-- Skip link, landmarks, visible focus, keyboard-operable skill list and dialogs, labelled icon links, and the 3D canvas hidden from screen readers.
+- The page ships about 4 KB of JavaScript (gzipped), plus about 4 KB for the field once the page is idle. No React or three.js loads on the page.
+- The whole field is one full-screen shader pass. Weak or software GPUs, low-memory devices and Save-Data get a lighter tier: no glow layer, pixel ratio 1 and 30 frames a second. On any device the resolution drops further if frames run slow, and the field pauses while the tab is hidden.
+- Without WebGL, or if the GPU context is lost, a CSS interference pattern shows instead and everything else works.
+- With `prefers-reduced-motion`, the field draws one still frame per section, nothing starts in superposition, and page animations and pointer effects are off.
+- Skip link, landmarks, visible focus, keyboard-operable energy levels and dialogs, labelled icon links, ghost copies hidden from screen readers, and the canvas hidden from them too.
 
 ## SEO
 

@@ -1,0 +1,14 @@
+---
+// A section label with its state in ket notation, like |01⟩ About.
+interface Props {
+  n: number;
+  label: string;
+  class?: string;
+}
+const { n, label, class: className = "" } = Astro.props;
+---
+
+<p class={`eyebrow ${className}`} data-observe>
+  <span class="ket" aria-hidden="true">|{String(n).padStart(2, "0")}⟩</span>
+  {label}
+</p>

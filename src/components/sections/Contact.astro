@@ -1,6 +1,8 @@
 ---
 import { person } from "@/data/portfolio";
 import Icon from "../Icon.astro";
+import Eyebrow from "../quantum/Eyebrow.astro";
+import Superposed from "../quantum/Superposed.astro";
 
 // Set PUBLIC_FORMSPARK_URL (or any form endpoint that takes a POST) to show
 // a contact form. Without it the section shows links only.
@@ -9,14 +11,14 @@ const formUrl = import.meta.env.PUBLIC_FORMSPARK_URL;
 
 <section id="contact" data-section="contact" class="relative py-28 md:py-40" aria-labelledby="contact-title">
   <div class="mx-auto max-w-4xl px-5 text-center md:px-8">
-    <p class="eyebrow" data-reveal>Contact</p>
-    <h2 id="contact-title" class="section-title mt-5" data-reveal style="--d:0.08s">
-      Building something that has to <span class="gradient-text">stay up</span>?
+    <Eyebrow n={6} label="Contact" />
+    <h2 id="contact-title" class="section-title mt-5">
+      <Superposed>Building something that has to <span class="phase-text">stay up</span>?</Superposed>
     </h2>
-    <p class="mx-auto mt-6 max-w-xl text-lg text-mute" data-reveal style="--d:0.14s">
+    <p class="mx-auto mt-6 max-w-xl text-lg text-mute" data-observe style="--d:0.1s">
       I'm open to Technical Architect and Lead Engineer roles. The quickest way to reach me is on LinkedIn.
     </p>
-    <div class="mt-10 flex flex-wrap justify-center gap-4" data-reveal style="--d:0.2s">
+    <div class="mt-10 flex flex-wrap justify-center gap-4" data-observe style="--d:0.18s">
       {
         person.links.map((l, i) => (
           <a class={`btn ${i === 1 ? "btn-primary" : ""}`} href={l.href} target="_blank" rel="me noopener" data-magnetic>
@@ -28,7 +30,7 @@ const formUrl = import.meta.env.PUBLIC_FORMSPARK_URL;
 
     {
       formUrl && (
-        <form class="glass mx-auto mt-14 grid max-w-xl gap-4 p-6 text-left md:p-8" action={formUrl} method="POST" data-contact-form data-reveal>
+        <form class="state mx-auto mt-14 grid max-w-xl gap-4 p-6 text-left md:p-8" action={formUrl} method="POST" data-contact-form data-observe>
           <label class="grid gap-2 text-sm">
             <span class="text-mute">Your name</span>
             <input class="rounded-lg border border-white/10 bg-black/30 px-4 py-3 text-ink" name="name" autocomplete="name" required />
@@ -49,5 +51,9 @@ const formUrl = import.meta.env.PUBLIC_FORMSPARK_URL;
         </form>
       )
     }
+
+    <p class="mx-auto mt-16 max-w-md font-mono text-xs leading-relaxed text-faint" data-observe aria-hidden="true">
+      Down here the field has settled into one state. Scroll back up to put it in superposition again.
+    </p>
   </div>
 </section>
