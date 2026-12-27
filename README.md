@@ -62,6 +62,8 @@ Workers Builds, connected to this repository, uses:
 
 To deploy by hand: `pnpm build && npx wrangler deploy`.
 
+Workers Builds skips commits that change no files, so an empty commit won't start a deploy.
+
 ## Adding server code later
 
 Every page is static today. To add a server route, such as an API endpoint or a contact form handler, run `pnpm astro add cloudflare`, then create the route under `src/pages` and opt it out of prerendering:
