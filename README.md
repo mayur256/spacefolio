@@ -62,7 +62,7 @@ Workers Builds, connected to this repository, uses:
 
 To deploy by hand: `pnpm build && npx wrangler deploy`.
 
-Workers Builds skips commits that change no files, so an empty commit won't start a deploy.
+If a push doesn't start a build, check that the Worker shows as connected to the repository under Settings > Build.
 
 ## Adding server code later
 
