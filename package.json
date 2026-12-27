@@ -11,28 +11,16 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.11",
     "@astrojs/sitemap": "^3.7.8",
-    "@astrojs/vercel": "^12.0.3",
     "@fontsource-variable/inter": "^6.0.0",
     "@fontsource-variable/space-grotesk": "^6.0.0",
-    "@react-three/drei": "^9.105.0",
-    "@react-three/fiber": "^8.16.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
-    "maath": "^0.10.8",
-    "react": "^18.3.0",
-    "react-dom": "^18.3.0",
-    "tailwindcss": "^4.3.5",
-    "three": "^0.164.0",
-    "zustand": "^5.0.11"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^22.20.8",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "@types/three": "^0.183.0",
     "husky": "^9.0.0",
     "lint-staged": "^15.0.0",
     "prettier": "^3.8.1",

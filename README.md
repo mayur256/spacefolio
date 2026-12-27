@@ -32,14 +32,14 @@ Built with [Astro](https://astro.build) and Tailwind CSS. The map is server-rend
 
 Title, description, canonical link, Open Graph and Twitter cards (`public/og.png`), Person JSON-LD, `sitemap-index.xml`, `robots.txt`, a web manifest and icons, and a 404 page.
 
-The site address comes from `PUBLIC_SITE_URL`, or on Vercel from the production domain. Set `PUBLIC_SITE_URL` once there's a custom domain.
+The site address is `https://mayur.fullstackendeavours.in`, set in `astro.config.mjs`. Set `PUBLIC_SITE_URL` to override it.
 
 ## Getting started
 
 ```bash
 pnpm install
 pnpm dev       # http://localhost:4321
-pnpm build     # output for Vercel in .vercel/output
+pnpm build     # static output in dist/
 pnpm preview
 pnpm check     # type check
 ```
@@ -52,11 +52,19 @@ Environment variables are listed in `.env.example`. All are optional:
 
 ## Deploying
 
-Import the repository on Vercel with the Astro framework preset. No settings are needed.
+The site runs on Cloudflare Workers as static assets, from the `theme/system-map` branch. `wrangler.jsonc` holds the setup: the Worker name, the `dist/` folder, the custom 404 page and the `mayur.fullstackendeavours.in` custom domain. `public/_headers` adds security headers and long caching for hashed assets.
+
+Workers Builds, connected to this repository, uses:
+
+- Build command: `pnpm run build`
+- Deploy command: `npx wrangler deploy`
+- Production branch: `theme/system-map`
+
+To deploy by hand: `pnpm build && npx wrangler deploy`.
 
 ## Adding server code later
 
-Every page is prerendered by default. To add a server route, such as an API endpoint or a contact form handler, create it under `src/pages` and opt it out of prerendering:
+Every page is static today. To add a server route, such as an API endpoint or a contact form handler, run `pnpm astro add cloudflare`, then create the route under `src/pages` and opt it out of prerendering:
 
 ```ts
 // src/pages/api/hello.ts
@@ -66,5 +74,3 @@ export const prerender = false;
 
 export const GET: APIRoute = () => Response.json({ ok: true });
 ```
-
-That route then runs as a Vercel function while the rest of the site stays static.
