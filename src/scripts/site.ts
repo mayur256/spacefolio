@@ -155,6 +155,46 @@ function rotator() {
   }, 2800);
 }
 
+/* ---- light and dark theme toggle ---- */
+function themeToggle() {
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>(
+    "[data-theme-toggle]",
+  );
+  const systemLight = window.matchMedia("(prefers-color-scheme: light)");
+  const current = () =>
+    (root.dataset.theme as "light" | "dark" | undefined) ??
+    (systemLight.matches ? "light" : "dark");
+  const sync = () => {
+    const theme = current();
+    button?.setAttribute(
+      "aria-label",
+      theme === "light" ? "Switch to dark theme" : "Switch to light theme",
+    );
+    const bg = theme === "light" ? "#f5f7fb" : "#070a12";
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((m) => (m.content = bg));
+  };
+  button?.addEventListener("click", () => {
+    const next = current() === "light" ? "dark" : "light";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      /* storage can be blocked; the choice lasts for this page only */
+    }
+    sync();
+  });
+  systemLight.addEventListener("change", sync);
+  if (root.dataset.theme) sync();
+  else
+    button?.setAttribute(
+      "aria-label",
+      current() === "light" ? "Switch to dark theme" : "Switch to light theme",
+    );
+}
+
 /* ---- contact form, if one is configured ---- */
 function contactForm() {
   const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
@@ -189,4 +229,5 @@ reveal();
 counters();
 header();
 rotator();
+themeToggle();
 contactForm();

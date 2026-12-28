@@ -1,6 +1,10 @@
 ---
 import "@/styles/global.css";
 import { person, site } from "@/data/portfolio";
+// The two Latin font files the first screen needs, preloaded so the text
+// settles in its real face sooner.
+import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import groteskLatin from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
 
 interface Props {
   title?: string;
@@ -31,14 +35,26 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline>
-      document.documentElement.classList.replace("no-js", "js");
+      // Runs before the first paint: mark JS as on, and apply a saved
+      // light or dark choice so the page never flashes the other theme.
+      (function () {
+        var d = document.documentElement;
+        d.classList.replace("no-js", "js");
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") d.dataset.theme = t;
+        } catch (e) {}
+      })();
     </script>
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={groteskLatin} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={person.name} />
     <meta name="keywords" content={site.keywords.join(", ")} />
-    <meta name="theme-color" content="#070a12" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#070a12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

@@ -18,6 +18,7 @@ import Icon from "./Icon.astro";
       </span>
       <span class="hidden font-mono text-sm sm:inline">mayur<span class="text-faint">.system</span></span>
     </a>
+    <div class="flex items-center gap-2">
     <nav aria-label="Main">
       <ul class="hidden items-center gap-1 md:flex" role="list">
         {nav.map((item) => (
@@ -30,7 +31,7 @@ import Icon from "./Icon.astro";
       </ul>
       <button
         type="button"
-        class="grid size-10 place-items-center rounded-lg border border-white/10 md:hidden"
+        class="grid size-10 place-items-center rounded-lg border border-line md:hidden"
         aria-expanded="false"
         aria-controls="mobile-menu"
         data-menu-button
@@ -39,12 +40,17 @@ import Icon from "./Icon.astro";
         <Icon name="menu" class="size-5" />
       </button>
     </nav>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme">
+      <Icon name="sun" class="theme-icon-sun size-[1.15rem]" />
+      <Icon name="moon" class="theme-icon-moon size-[1.15rem]" />
+    </button>
+    </div>
   </div>
   <div id="mobile-menu" class="mobile-menu md:hidden" data-menu>
     <ul class="mx-auto grid max-w-7xl gap-1 px-4 py-4" role="list">
       {nav.map((item) => (
         <li>
-          <a class="block rounded-lg px-3 py-3 font-mono text-base text-ink hover:bg-white/5" href={`#${item.id}`} data-nav={item.id}>
+          <a class="block rounded-lg px-3 py-3 font-mono text-base text-ink hover:bg-hover" href={`#${item.id}`} data-nav={item.id}>
             <span class="text-faint">/</span>{item.label.toLowerCase()}
           </a>
         </li>

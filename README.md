@@ -21,7 +21,13 @@ Built with [Astro](https://astro.build) and Tailwind CSS. The map is server-rend
 - `src/components/map/SystemMap.astro` renders the map (HTML nodes over one SVG per layout) and the inspector dialog. CSS picks the layout for the screen.
 - `src/scripts/system-map.ts` runs the tracing, the inspector and the simulated traffic. `src/scripts/site.ts` handles the nav, reveal on scroll, counters, the header and the contact form.
 
+## Light and dark
+
+The site follows the visitor's system setting, and the sun and moon button in the header switches it, remembered for later visits. Every colour is a token in `src/styles/global.css` with a light and a dark value (`light-dark()`), so a new colour goes in one place.
+
 ## Performance and accessibility
+
+- The stylesheet is inlined into the HTML, and the two Latin font files are preloaded, so the first paint waits on one request. The first screen rises into place without fading, so the largest text counts as painted right away, and the map's traffic starts only once the page has loaded and the browser is idle.
 
 - About 4 KB of JavaScript (gzipped). The traffic runs on one `requestAnimationFrame` loop that stops when the map is off screen or the tab is hidden, and slows down on Save-Data or low-core devices.
 - A Pause traffic button sits above the map, and the choice is remembered. With `prefers-reduced-motion`, traffic starts paused and page animations are off.

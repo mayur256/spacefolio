@@ -17,6 +17,9 @@ const site =
 export default defineConfig({
   site,
   output: "static",
+  // Inline the stylesheet into the HTML, so the first paint waits on one
+  // request instead of two.
+  build: { inlineStylesheets: "always" },
   integrations: [sitemap({ filter: (page) => !page.includes("/404") })],
   vite: {
     plugins: [tailwindcss()],

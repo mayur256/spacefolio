@@ -212,7 +212,10 @@ function init(root: HTMLElement, graph: Graph) {
   const maxPackets = lowPower ? 8 : 18;
   const lastPing = new Map<string, number>();
 
-  const running = () => !paused && onScreen && !document.hidden;
+  // Traffic waits until the page has loaded and the browser is idle, so it
+  // never competes with the first paint.
+  let ready = false;
+  const running = () => ready && !paused && onScreen && !document.hidden;
 
   const syncToggle = () => {
     toggle?.setAttribute("aria-pressed", String(paused));
@@ -479,6 +482,20 @@ function init(root: HTMLElement, graph: Graph) {
       syncToggle();
     }
   });
+
+  const begin = () => {
+    ready = true;
+    start();
+  };
+  const whenIdle = () => {
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void;
+    };
+    if (w.requestIdleCallback) w.requestIdleCallback(begin, { timeout: 2500 });
+    else setTimeout(begin, 1200);
+  };
+  if (document.readyState === "complete") whenIdle();
+  else window.addEventListener("load", whenIdle, { once: true });
 
   syncToggle();
   applyTrace();

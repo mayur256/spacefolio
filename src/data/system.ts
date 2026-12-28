@@ -86,7 +86,7 @@ export const nodes: MapNode[] = [
     kind: "client",
     label: "you",
     meta: "browser client",
-    color: "#e2e8f0",
+    color: "#94a3b8",
     href: "#contact",
     d: [95, 320],
     m: [200, 45],
